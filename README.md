@@ -201,7 +201,18 @@ If a README could not be downloaded at all, check the GitHub address in
 
 ## Setting it up on a new computer
 
-Run `~/cmddb/setup.sh` once. It creates the private Python copy in
+The project must live in the folder `~/cmddb`, because the scripts and the
+`cmdinfo` command have that folder name written into them and will not work
+from anywhere else. First copy the project from GitHub into that folder with
+git, the version-control program (this needs git installed and an internet
+connection):
+
+    git clone https://github.com/kwmartin/cmddb ~/cmddb
+
+The database file `cmds.duckdb` is not stored on GitHub; the setup below
+creates it.
+
+Then run `~/cmddb/setup.sh` once. It creates the private Python copy in
 `~/cmddb/venv` (deleting any old one first), installs DuckDB and harlequin, and
 makes the `cmdinfo` command available by linking it into `~/.local/bin`, a
 folder where your shell looks for commands. If it warns that `~/.local/bin` is
