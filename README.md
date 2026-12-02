@@ -47,6 +47,8 @@ the `name` column:
   there is none, it shows the hand-written paragraph instead.
 - `cmdinfo ex NAME` shows the example commands taken from the README. If
   there are none, it shows the hand-written examples instead.
+- `cmdinfo help` explains these commands. Typing `cmdinfo` alone, or a command
+  it does not know, prints a one-line reminder of them.
 
 To see the hand-written text when a README version exists, use harlequin
 (next section), for example

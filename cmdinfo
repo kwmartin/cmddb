@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: cmdinfo list | missing | about NAME | ex NAME
+# usage: cmdinfo list | missing | about NAME | ex NAME | help
 # about and ex show the text taken from the tool's GitHub README, or the hand-written text when there is none.
 DB=~/cmddb/cmds.duckdb
 Q() { duckdb -readonly "$DB" -noheader -list -c "$1"; }
@@ -8,5 +8,23 @@ case "$1" in
   missing) duckdb -readonly "$DB" -c "SELECT name, one_liner FROM tools WHERE NOT installed ORDER BY name;" ;;
   about) Q "SELECT coalesce(readme_para, description) FROM tools WHERE name='$2';" | fold -s -w 90 ;;
   ex) Q "SELECT coalesce(readme_examples, examples) FROM tools WHERE name='$2';" ;;
-  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME" ;;
+  help|-h|--help) cat <<'HELP'
+cmdinfo: look up the command-line tools stored in ~/cmddb/cmds.duckdb
+
+  cmdinfo list         Every tool: its name, whether it is installed on this
+                       computer (true/false), and a one-line summary.
+  cmdinfo missing      Only the tools that are not installed, with their summaries.
+  cmdinfo about NAME   A paragraph describing the tool NAME, taken from its GitHub
+                       README (or the hand-written paragraph if there is none).
+  cmdinfo ex NAME      Example commands for NAME, taken from its README or from
+                       ~/cmddb/fixes.sql (or the hand-written examples if neither).
+  cmdinfo help         This explanation.
+
+NAME is a tool's name as shown by "cmdinfo list", for example: cmdinfo ex jq
+To search all tools at once: harlequin ~/cmddb/cmds.duckdb
+Full documentation: ~/cmddb/README.md
+HELP
+  ;;
+  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME | help"
+     echo "Type 'cmdinfo help' for an explanation of each." ;;
 esac
