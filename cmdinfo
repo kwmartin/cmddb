@@ -1,0 +1,14 @@
+#!/bin/bash
+# usage: cmdinfo list | about NAME | ex NAME | about2 NAME | ex2 NAME | missing
+DB=~/cmddb/cmds.duckdb
+Q() { duckdb -readonly "$DB" -noheader -list -c "$1"; }
+case "$1" in
+  list) duckdb -readonly "$DB" -c "SELECT name, installed, one_liner FROM tools ORDER BY name;" ;;
+  about) Q "SELECT description FROM tools WHERE name='$2';" | fold -s -w 90 ;;
+  ex) Q "SELECT examples FROM tools WHERE name='$2';" ;;
+  about2) Q "SELECT coalesce(readme_para, '(no README paragraph)') FROM tools WHERE name='$2';" | fold -s -w 90 ;;
+  ex2) Q "SELECT coalesce(readme_examples, examples) FROM tools WHERE name='$2';" ;;
+  missing) duckdb -readonly "$DB" -c "SELECT name, one_liner FROM tools WHERE NOT installed ORDER BY name;" ;;
+  *) echo "usage: cmdinfo list | about NAME | ex NAME | about2 NAME | ex2 NAME | missing" ;;
+esac
+
