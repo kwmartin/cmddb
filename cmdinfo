@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: cmdinfo list | missing | about NAME | ex NAME | help
+# usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | help
 # about and ex show the text taken from the tool's GitHub README, or the hand-written text when there is none.
 DB=~/cmddb/cmds.duckdb
 Q() { duckdb -readonly "$DB" -noheader -list -c "$1"; }
@@ -8,6 +8,28 @@ case "$1" in
   missing) duckdb -readonly "$DB" -c "SELECT name, one_liner FROM tools WHERE NOT installed ORDER BY name;" ;;
   about) Q "SELECT coalesce(readme_para, description) FROM tools WHERE name='$2';" | fold -s -w 90 ;;
   ex) Q "SELECT coalesce(readme_examples, examples) FROM tools WHERE name='$2';" ;;
+  all)
+    # Every column of the tool's row: a heading per column, its value indented by
+    # 4 spaces and wrapped at word boundaries to the terminal width (at most 100).
+    [ "$(Q "SELECT count(*) FROM tools WHERE name='$2';")" = 1 ] || { echo "cmdinfo: no tool named '$2' (see cmdinfo list)"; exit 1; }
+    W=$(tput cols 2>/dev/null || echo 90); [ "$W" -gt 100 ] && W=100
+    while IFS='|' read -r col label; do
+      echo "$col: $label"
+      Q "SELECT coalesce(CAST($col AS VARCHAR), '(none)') FROM tools WHERE name='$2';" \
+        | fold -s -w $((W - 4)) | sed 's/^/    /'
+      echo
+    done <<'COLS'
+name|the tool's name
+one_liner|one-line summary
+bin|the command you type
+installed|found on this computer's PATH
+url|GitHub page
+description|hand-written paragraph (build.py)
+readme_para|paragraph from the README
+examples|hand-written examples (build.py, fixes.sql)
+readme_examples|examples from the README
+COLS
+    ;;
   help|-h|--help) cat <<'HELP'
 cmdinfo: look up the command-line tools stored in ~/cmddb/cmds.duckdb
 
@@ -18,6 +40,8 @@ cmdinfo: look up the command-line tools stored in ~/cmddb/cmds.duckdb
                        README (or the hand-written paragraph if there is none).
   cmdinfo ex NAME      Example commands for NAME, taken from its README or from
                        ~/cmddb/fixes.sql (or the hand-written examples if neither).
+  cmdinfo all NAME     Everything stored for NAME: every column of its row, each
+                       under a heading, wrapped to fit the terminal.
   cmdinfo help         This explanation.
 
 NAME is a tool's name as shown by "cmdinfo list", for example: cmdinfo ex jq
@@ -25,6 +49,6 @@ To search all tools at once: harlequin ~/cmddb/cmds.duckdb
 Full documentation: ~/cmddb/README.md
 HELP
   ;;
-  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME | help"
+  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | help"
      echo "Type 'cmdinfo help' for an explanation of each." ;;
 esac
