@@ -50,12 +50,12 @@ the `name` column:
 - `cmdinfo help` explains these commands. Typing `cmdinfo` alone, or a command
   it does not know, prints a one-line reminder of them.
 
+For example, `cmdinfo ex jq` prints examples of using `jq`, a tool for reading
+JSON files.
+
 To see the hand-written text when a README version exists, use harlequin
 (next section), for example
 `SELECT description, examples FROM tools WHERE name = 'jq';`.
-
-For example, `cmdinfo ex jq` prints examples of using `jq`, a tool for reading
-JSON files.
 
 `cmdinfo` only reads the database; it never changes it.
 
