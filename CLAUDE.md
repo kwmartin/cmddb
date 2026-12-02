@@ -16,7 +16,7 @@ All paths are hard-coded to `~/cmddb`; scripts use the venv Python `~/cmddb/venv
 - Refresh installed flags only: `~/cmddb/venv/bin/python ~/cmddb/installed.py`
 - Refresh README text only: `~/cmddb/venv/bin/python ~/cmddb/fetch_readmes.py` (network: raw.githubusercontent.com)
 - Reapply hand fixes after either of the two above: `duckdb ~/cmddb/cmds.duckdb < ~/cmddb/fixes.sql`
-- Check one tool: `cmdinfo about2 NAME`, `cmdinfo ex2 NAME`; overview: `cmdinfo list`, `cmdinfo missing`
+- Check one tool: `cmdinfo about NAME`, `cmdinfo ex NAME`; overview: `cmdinfo list`, `cmdinfo missing`
 - Fresh environment: `setup.sh [--no-rebuild]`. Warning: it runs `rm -rf ~/cmddb/venv` and installs
   harlequin via uv/pipx/`hqvenv`; don't run it without asking.
 
@@ -39,7 +39,7 @@ Consequences:
 - Systematic extraction problems are fixed by tuning `BAD`/`GOOD`/`first_para` in `fetch_readmes.py`.
 - Adding a tool = one tuple in `build.py` `rows` (name, one_liner, description, examples with `\n`, GitHub URL),
   plus a `bin` override in `installed.py` if the command name differs, then `rebuild.sh`.
-- `cmdinfo ex2` falls back to the hand-written `examples` column when `readme_examples` is NULL.
+- `cmdinfo about`/`ex` show `readme_para`/`readme_examples`, falling back to the hand-written `description`/`examples` when NULL.
 - DuckDB allows one writer: harlequin must be closed before any write step. `cmdinfo` opens read-only.
 - `cmdinfo` interpolates NAME straight into SQL; names must not contain quotes.
 - `one_liner`, `description`, `examples` in `build.py` were written from memory and are unverified.

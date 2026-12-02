@@ -16,7 +16,7 @@ spreadsheet file, and lets you search it with SQL, the standard language for
 asking a database questions.
 
 Inside the database there is one table, called `tools`. A table is like a
-spreadsheet sheet: each row is one tool, and each column holds one kind of
+spreadsheet sheet: each row describes one tool, and each column holds one kind of
 information about it. The columns are:
 
 | Column            | What it holds |
@@ -43,13 +43,16 @@ the `name` column:
 - `cmdinfo list` shows every tool with its one-line summary and whether it is
   installed.
 - `cmdinfo missing` shows only the tools that are not installed yet.
-- `cmdinfo about2 NAME` shows the paragraph taken from the tool's README.
-- `cmdinfo ex2 NAME` shows the example commands taken from the README. If
+- `cmdinfo about NAME` shows the paragraph taken from the tool's README. If
+  there is none, it shows the hand-written paragraph instead.
+- `cmdinfo ex NAME` shows the example commands taken from the README. If
   there are none, it shows the hand-written examples instead.
-- `cmdinfo about NAME` and `cmdinfo ex NAME` show the hand-written paragraph and
-  examples.
 
-For example, `cmdinfo ex2 jq` prints examples of using `jq`, a tool for reading
+To see the hand-written text when a README version exists, use harlequin
+(next section), for example
+`SELECT description, examples FROM tools WHERE name = 'jq';`.
+
+For example, `cmdinfo ex jq` prints examples of using `jq`, a tool for reading
 JSON files.
 
 `cmdinfo` only reads the database; it never changes it.
@@ -126,7 +129,7 @@ below).
        con.execute("UPDATE tools SET bin = 'batcat' WHERE name = 'bat'")
 
 3. Close harlequin and run `~/cmddb/rebuild.sh`.
-4. Check the result with `cmdinfo about2 NAME` and `cmdinfo ex2 NAME`.
+4. Check the result with `cmdinfo about NAME` and `cmdinfo ex NAME`.
 
 ## After installing a tool
 
@@ -178,7 +181,7 @@ quickly, with just:
 whose READMEs had no usable examples.
 
 If the hand-written examples are wrong, edit that tool's entry in `build.py`
-and rebuild. `cmdinfo ex2` shows them whenever there are no README examples.
+and rebuild. `cmdinfo ex` shows them whenever there are no README examples.
 
 ## When the same mistake affects many tools
 
