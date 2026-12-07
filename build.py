@@ -103,6 +103,18 @@ rows = [
  "htop is a cross-platform interactive process viewer.",
  "htop\\nhtop --sort-column=PERCENT_CPU",
  "https://github.com/htop-dev/htop"),
+("watch", "watch runs command repeatedly, displaying its output and errors (the first screenfull).",
+ "The intention of this module is provide tools that make managing the watching of file & directory trees easier.",
+ 'watch -n 60 from\nwatch -d ls -l\nwatch -d \'ls -l | fgrep joe\'\nwatch echo $$\nwatch echo \'$$\'',
+ "https://github.com/mikeal/watch"),
+("lsof", "Lsof revision 4.95.0 lists on its standard output file information about files opened by processes for the following UNIX di‐ alects:.",
+ "!Circle CIhttps://circleci.com/gh/lsof-org/lsof !Cirrus CIhttps://cirrus-ci.com/github/lsof-org/lsof !builds.sr.ht statushttps://builds.sr.ht/~jiegec/lsof? !Read the Docshttps://lsof.readthedocs.io/en/latest/",
+ "lsof\\nlsof -i -U\\nlsof -i 4 -a -p 1234\\nlsof -Q -i 4 -a -p 1234\\nlsof -i 6",
+ "https://github.com/lsof-org/lsof"),
+("nc", "The nc (or netcat) utility is used for just about anything under the sun involving TCP, UDP, or Unix-domain sockets.",
+ "This repository will tell you how Navicat offline activation works.",
+ "nc -p 31337 -w 5 host.example.com 42\\nnc -u host.example.com 53\\nnc -s 10.1.2.3 host.example.com 42\\nnc -lU /var/tmp/dsocket\\nnc -x10.2.3.4:8080 -Xconnect host.example.com 42",
+ "https://github.com/yzctzl/NC"),
 ]
 con.executemany("INSERT INTO tools VALUES (?,?,?,?,?)", rows)
 print(con.execute("SELECT count(*) FROM tools").fetchone())
