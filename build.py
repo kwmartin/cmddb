@@ -91,6 +91,14 @@ rows = [
  "tmux manages multiple terminal sessions, windows and panes, and lets sessions persist after disconnecting, which is useful over ssh.",
  "tmux new -s work\ntmux ls\ntmux attach -t work\ntmux kill-session -t work",
  "https://github.com/tmux/tmux"),
+("curl", "Transfer data with URLs: HTTP, FTP, SMTP and many other protocols.",
+ "curl transfers data from or to a server using URLs. It supports DICT, FILE, FTP, FTPS, GOPHER, HTTP(S), IMAP, LDAP, MQTT, POP3, RTSP, SMB, SMTP, TELNET, TFTP, WebSocket and more. It is powered by libcurl and reuses connections between URLs given on one command line.",
+ "curl -O https://example.com/file\ncurl -s URL | jq .\ncurl -L -o out.html URL\ncurl -X POST -d @file URL\ncurl -I URL",
+ "https://github.com/curl/curl"),
+("xargs", "Build and execute command lines from standard input.",
+ "xargs reads items from standard input, delimited by blanks or newlines, and runs a command (default echo) one or more times with those items appended, invoking it as few times as possible. Use -0 with producers that null-separate items (e.g. find -print0) for filenames containing blanks or newlines.",
+ "ls | xargs rm\nfind . -name '*.log' -print0 | xargs -0 rm\nls | xargs -n 1 echo\ncat files | xargs -P 4 -n 1 gzip",
+ "https://www.gnu.org/software/findutils/"),
 ]
 con.executemany("INSERT INTO tools VALUES (?,?,?,?,?)", rows)
 print(con.execute("SELECT count(*) FROM tools").fetchone())
