@@ -96,12 +96,13 @@ def py_quote(s):
 
 
 def ask(prompt, default=""):
-    """input() that treats EOF (Ctrl-D) as 'take the default' instead of crashing."""
+    """input() that treats EOF (Ctrl-D) as 'take the default' instead of crashing.
+    Returns None on EOF when default is None (loop prompts)."""
     try:
         return input(prompt)
     except EOFError:
         print()
-        return default
+        return None if default is None else default
 
 
 def main():
@@ -138,8 +139,18 @@ def main():
     if not one_liner:
         one_liner = ask(f"No description found for '{name}'. One-line summary: ").strip()
 
-    examples = ask("Example commands, one per line, blank line to finish (Enter to skip):\n").strip()
-    examples = "\n".join(l.strip() for l in examples.splitlines() if l.strip()) if examples else ""
+    print("Example commands, one per line; type 'done' on its own line to finish:")
+    lines = []
+    while True:
+        line = ask("", None)
+        if line is None:
+            break
+        line = line.strip()
+        if line.lower() in ("done", "end", "quit"):
+            break
+        if line:
+            lines.append(line)
+    examples = "\\n".join(lines)   # stored in build.py as the escape \n, like the existing tuples
 
     if not repo:
         repo = ask("GitHub URL (blank to leave empty): ").strip()
