@@ -95,6 +95,15 @@ def py_quote(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def ask(prompt, default=""):
+    """input() that treats EOF (Ctrl-D) as 'take the default' instead of crashing."""
+    try:
+        return input(prompt)
+    except EOFError:
+        print()
+        return default
+
+
 def main():
     if len(sys.argv) != 2 or not re.fullmatch(r"[A-Za-z0-9_.+-]+", sys.argv[1]):
         print("usage: add_tool.py NAME   (NAME must be a plain command name)", file=sys.stderr)
@@ -108,13 +117,18 @@ def main():
             print(f"build.py already has a tuple for '{name}'. Edit it by hand or remove the old one first.", file=sys.stderr)
             return 1
 
+    print(f"Gathering information about '{name}' (man page, --version, GitHub)...", file=sys.stderr)
     binname = shutil.which(name)
     rc, ver = sh([binname or name, "--version"], timeout=10)
     ver_line = ver.strip().splitlines()[0] if ver.strip() else ""
 
     synopsis, desc = man_sections(name)
+    print(f"  man page: {'found' if synopsis or desc else 'not found'}", file=sys.stderr)
     repo, how = guess_repo(name)
+    print(f"  GitHub repo: {repo or 'not found'} ({how})" if repo else "  GitHub repo: not found", file=sys.stderr)
     readme_para = fetch_readme_para(repo) if repo else ""
+    if readme_para:
+        print("  README paragraph: fetched", file=sys.stderr)
 
     one_liner = ""
     if desc:
@@ -122,15 +136,15 @@ def main():
     elif synopsis:
         one_liner = f"See man {name}: {synopsis[:80]}"
     if not one_liner:
-        one_liner = input(f"No description found for '{name}'. One-line summary: ").strip()
+        one_liner = ask(f"No description found for '{name}'. One-line summary: ").strip()
 
-    examples = input("Example commands, one per line, blank line to finish:\n").strip()
+    examples = ask("Example commands, one per line, blank line to finish (Enter to skip):\n").strip()
     examples = "\n".join(l.strip() for l in examples.splitlines() if l.strip()) if examples else ""
 
     if not repo:
-        repo = input("GitHub URL (blank to leave empty): ").strip()
+        repo = ask("GitHub URL (blank to leave empty): ").strip()
 
-    desc_final = readme_para or desc or input("Description paragraph: ").strip()
+    desc_final = readme_para or desc or ask("Description paragraph: ").strip()
 
     print("\n--- Proposed tuple for build.py ---")
     print(f'("{name}", {py_quote(one_liner)},')
@@ -143,7 +157,7 @@ def main():
     else:
         print(f"installed: NO ({name} not on PATH)")
 
-    ans = input("Append to build.py? [y/N] ").strip().lower()
+    ans = ask("Append to build.py? [y/N] ").strip().lower()
     if ans != "y":
         print("Aborted; build.py unchanged.")
         return 1
