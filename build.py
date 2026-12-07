@@ -99,6 +99,10 @@ rows = [
  "xargs reads items from standard input, delimited by blanks or newlines, and runs a command (default echo) one or more times with those items appended, invoking it as few times as possible. Use -0 with producers that null-separate items (e.g. find -print0) for filenames containing blanks or newlines.",
  "ls | xargs rm\nfind . -name '*.log' -print0 | xargs -0 rm\nls | xargs -n 1 echo\ncat files | xargs -P 4 -n 1 gzip",
  "https://www.gnu.org/software/findutils/"),
+("htop", "htop is a cross-platform ncurses-based process viewer.",
+ "htop is a cross-platform interactive process viewer.",
+ "htop\\nhtop --sort-column=PERCENT_CPU",
+ "https://github.com/htop-dev/htop"),
 ]
 con.executemany("INSERT INTO tools VALUES (?,?,?,?,?)", rows)
 print(con.execute("SELECT count(*) FROM tools").fetchone())
