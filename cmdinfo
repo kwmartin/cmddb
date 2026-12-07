@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | help
+# usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | add NAME | help
 # about and ex show the text taken from the tool's GitHub README, or the hand-written text when there is none.
 DB=~/cmddb/cmds.duckdb
 Q() { duckdb -readonly "$DB" -noheader -list -c "$1"; }
@@ -30,6 +30,10 @@ examples|hand-written examples (build.py, fixes.sql)
 readme_examples|examples from the README
 COLS
     ;;
+  add)
+    shift
+    exec ~/cmddb/venv/bin/python ~/cmddb/add_tool.py "$@"
+    ;;
   help|-h|--help) cat <<'HELP'
 cmdinfo: look up the command-line tools stored in ~/cmddb/cmds.duckdb
 
@@ -42,6 +46,10 @@ cmdinfo: look up the command-line tools stored in ~/cmddb/cmds.duckdb
                        ~/cmddb/fixes.sql (or the hand-written examples if neither).
   cmdinfo all NAME     Everything stored for NAME: every column of its row, each
                        under a heading, wrapped to fit the terminal.
+  cmdinfo add NAME     Gather information about a new tool NAME (man page,
+                       --version, GitHub repo and README) and propose a tuple
+                       for ~/cmddb/build.py; appends it after you confirm.
+                       Run ~/cmddb/rebuild.sh afterwards.
   cmdinfo help         This explanation.
 
 NAME is a tool's name as shown by "cmdinfo list", for example: cmdinfo ex jq
@@ -49,6 +57,6 @@ To search all tools at once: harlequin ~/cmddb/cmds.duckdb
 Full documentation: ~/cmddb/README.md
 HELP
   ;;
-  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | help"
+  *) echo "usage: cmdinfo list | missing | about NAME | ex NAME | all NAME | add NAME | help"
      echo "Type 'cmdinfo help' for an explanation of each." ;;
 esac
