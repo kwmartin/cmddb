@@ -78,8 +78,29 @@ def man_examples(name):
     return ex[:5]
 
 
+# GNU packages whose source is mirrored on GitHub (org/repo), for tools that
+# live at gnu.org rather than having their own project repo.
+GNU_MIRRORS = {
+    "find": "Distrotech/findutils", "xargs": "Distrotech/findutils",
+    "locate": "Distrotech/findutils",
+    "ls": "coreutils/coreutils", "cat": "coreutils/coreutils",
+    "mv": "coreutils/coreutils", "cp": "coreutils/coreutils",
+    "rm": "coreutils/coreutils", "mkdir": "coreutils/coreutils",
+    "diff": "coreutils/coreutils", "sort": "coreutils/coreutils",
+    "wc": "coreutils/coreutils", "head": "coreutils/coreutils",
+    "tail": "coreutils/coreutils", "du": "coreutils/coreutils",
+    "df": "coreutils/coreutils", "date": "coreutils/coreutils",
+    "echo": "coreutils/coreutils", "printf": "coreutils/coreutils",
+    "sleep": "coreutils/coreutils", "touch": "coreutils/coreutils",
+    "bash": "mirror/bash", "sh": "mirror/bash",
+}
+
+
 def guess_repo(name):
     """Return (repo_url, how) for the tool's GitHub repo, or ('', '')."""
+    # 0. known GNU package mirrors (xargs, locate, ls, ...)
+    if name in GNU_MIRRORS:
+        return f"https://github.com/{GNU_MIRRORS[name]}", f"GNU mirror ({GNU_MIRRORS[name]})"
     # 1. gh search, authenticated
     rc, out = sh(["gh", "search", "repos", name, "--limit", "5", "--json", "fullName,description,stargazersCount"])
     if rc == 0 and out.strip().startswith("["):
@@ -90,9 +111,8 @@ def guess_repo(name):
             repos = []
         # prefer an exact name match, then most stars
         exact = [r for r in repos if r["fullName"].split("/")[-1].lower() == name.lower()]
-        best = (exact or repos or [None])[0]
-        if best:
-            return f"https://github.com/{best['fullName']}", "gh search (exact name match)" if exact else "gh search (top result)"
+        if exact:
+            return f"https://github.com/{exact[0]['fullName']}", "gh search (exact name match)"
     # 2. guess common orgs
     for org in ("sharkdp", "junegunn", "BurntSushi", "bootandy", "ajeetdsouza", "dandavison"):
         rc, _ = sh(["gh", "api", f"repos/{org}/{name}", "--jq", ".html_url"])
@@ -111,15 +131,17 @@ def fetch_readme_para(url):
         rc, txt = sh(["curl", "-fsL", "--max-time", "20",
                       f"https://raw.githubusercontent.com/{path}/HEAD/{fn}"])
         if rc == 0 and txt.strip():
-            # first prose paragraph of >= 25 chars, stripped of markdown
+            # first prose paragraph of >= 25 chars, stripped of markdown and HTML
             md = re.sub(r"(?m)^#.*$", "", txt)
             for para in re.split(r"\n\s*\n", md):
                 p = " ".join(para.split())
+                p = re.sub(r"<[^>]+>", " ", p)                    # drop HTML tags
                 p = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", p)   # [text](url) -> text
                 p = re.sub(r"[`*_>\[\]()]", "", p)
                 p = re.sub(r"^https?://\S+\s*", "", p)           # leading bare URL
+                p = re.sub(r"\s+", " ", p).strip()
                 if (len(p) >= 25 and not re.search(r"(?i)badge|license|install|copyright|screenshot"
-                                                   r"|^\s*$", p) and not p.startswith("!")):
+                                                   r"|^\s*$|<|>|align=|img src", p)):
                     return p[:600]
     return ""
 
