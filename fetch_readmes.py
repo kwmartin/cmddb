@@ -55,7 +55,10 @@ for name, url, b in con.execute("SELECT name, url, bin FROM tools").fetchall():
     path = url.replace("https://github.com/", "")
     md = get(path)
     if md is None:
-        print("FAIL", name)
+        # Not an error: the tool has no fetchable GitHub README (e.g. a GNU
+        # package whose home is gnu.org). The hand-written description and
+        # examples in build.py are used instead (cmdinfo about/ex fall back).
+        print("skip", name, "(no GitHub README; using hand-written text)")
         continue
     p = first_para(md)
     e = examples(md, {name, b})
