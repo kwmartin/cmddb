@@ -25,9 +25,7 @@ def man_sections(name):
     rc, path = sh(["man", "-w", name])
     if rc != 0 or not path.strip():
         return "", ""
-    rc, txt = sh(["man", "--pure-output", path.strip()])
-    if rc != 0 or not txt.strip():
-        rc, txt = sh(["man", path.strip()])
+    rc, txt = sh(["man", path.strip()])
     synopsis, desc = "", ""
     m = re.search(r"(?ms)^\s*SYNOPSIS\s*\n(.*?)(?=^\s*[A-Z][A-Z ]+\s*$)", txt)
     if m:
@@ -40,6 +38,44 @@ def man_sections(name):
         if paras:
             desc = " ".join(paras[0].split())
     return synopsis, desc
+
+
+def man_examples(name):
+    """Example command lines from the man page's EXAMPLES section, at most 5.
+
+    Looks for lines starting with '$ ' inside an EXAMPLES section; falls back to
+    the SYNOPSIS line. Returns a list of strings (no '$ ' prefix)."""
+    rc, path = sh(["man", "-w", name])
+    if rc != 0 or not path.strip():
+        return []
+    rc, txt = sh(["man", path.strip()])
+    if rc != 0 or not txt.strip():
+        return []
+    ex = []
+    m = re.search(r"(?ms)^\s*EXAMPLES\s*\n(.*?)(?=^\s*[A-Z][A-Z ]+\s*$)", txt)
+    if m:
+        for line in m.group(1).splitlines():
+            s = line.strip()
+            # '$ cmd' (fd style) or an indented line starting with the command name
+            if s.startswith("$ "):
+                cmd = s[2:].strip()
+            elif s.startswith(name + " ") or s == name:
+                cmd = s
+            else:
+                continue
+            if cmd and cmd not in ex:
+                ex.append(cmd)
+            if len(ex) >= 5:
+                break
+    if not ex:
+        m = re.search(r"(?ms)^\s*SYNOPSIS\s*\n(.*?)(?=^\s*[A-Z][A-Z ]+\s*$)", txt)
+        if m:
+            for line in m.group(1).splitlines():
+                s = line.strip()
+                if s.startswith(name) or s.startswith(f"{name} "):
+                    ex.append(s)
+                    break
+    return ex[:5]
 
 
 def guess_repo(name):
@@ -125,6 +161,9 @@ def main():
 
     synopsis, desc = man_sections(name)
     print(f"  man page: {'found' if synopsis or desc else 'not found'}", file=sys.stderr)
+    man_ex = man_examples(name)
+    if man_ex:
+        print(f"  man EXAMPLES: {len(man_ex)} found", file=sys.stderr)
     repo, how = guess_repo(name)
     print(f"  GitHub repo: {repo or 'not found'} ({how})" if repo else "  GitHub repo: not found", file=sys.stderr)
     readme_para = fetch_readme_para(repo) if repo else ""
@@ -139,17 +178,28 @@ def main():
     if not one_liner:
         one_liner = ask(f"No description found for '{name}'. One-line summary: ").strip()
 
-    print("Example commands, one per line; type 'done' on its own line to finish:")
-    lines = []
-    while True:
-        line = ask("", None)
-        if line is None:
-            break
-        line = line.strip()
-        if line.lower() in ("done", "end", "quit"):
-            break
-        if line:
-            lines.append(line)
+    if man_ex:
+        print("\nExamples found in the man page:")
+        for e in man_ex:
+            print(f"  {e}")
+        use = ask("Use these? [Y/n] ").strip().lower()
+        if use in ("", "y", "yes"):
+            lines = man_ex
+        else:
+            lines = []
+    else:
+        lines = []
+    if not lines:
+        print("Example commands, one per line; type 'done' on its own line to finish:")
+        while True:
+            line = ask("", None)
+            if line is None:
+                break
+            line = line.strip()
+            if line.lower() in ("done", "end", "quit"):
+                break
+            if line:
+                lines.append(line)
     examples = "\\n".join(lines)   # stored in build.py as the escape \n, like the existing tuples
 
     if not repo:
